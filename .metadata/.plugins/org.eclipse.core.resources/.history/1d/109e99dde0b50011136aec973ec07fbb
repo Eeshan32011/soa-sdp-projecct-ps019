@@ -1,0 +1,73 @@
+package com.klef.soa.sdp.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.klef.soa.sdp.entity.Voter;
+import com.klef.soa.sdp.repository.VoterRepo;
+
+public class VoteServiceImpl implements VoteService{
+
+	private VoterRepo repo;
+	
+	@Override
+	public Voter saveVoter(Voter voter) {
+		
+		return repo.save(voter);
+	}
+
+	@Override
+	public Voter getById(Long id) {
+		
+		return repo.findById(id).orElse(null); 
+	}
+
+	@Override
+	public List<User> getAll() {
+		
+		
+		return repo.findAll();
+	}
+		
+	@Override
+	public User updateUser(User user) {
+
+	    Optional<User> optional = repo.findById(user.getId());
+
+	    if(optional.isPresent()) {
+
+	        User u = optional.get();
+
+	        u.setName(user.getName());
+	        u.setEmail(user.getEmail());
+	        u.setPassword(user.getPassword());
+	        u.setContact(user.getContact());
+	        u.setAge(user.getAge());
+
+	        return repo.save(u);
+	    }
+	    else {
+
+	        return null;
+	    }
+	}
+	@Override
+	public String deleteUser(Long id) {
+		
+		boolean found = repo.existsById(id);
+		Long displayId = id;
+		if(found) {
+			
+			repo.deleteById(id);
+			return "Voter With Id: " + displayId + " deleted successfully"; 
+		}
+		else {
+			
+			return "Voter With ID: " + displayId + " not found.";
+		}
+		
+	}
+
+	
+
+}

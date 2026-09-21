@@ -1,0 +1,9 @@
+package com.klef.soa.sdp.entity;
+
+public class Vote {
+	
+	private int vId;
+	private String name;
+	private 
+	
+}

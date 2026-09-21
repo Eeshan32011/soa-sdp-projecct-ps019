@@ -1,0 +1,18 @@
+package com.klef.soa.sdp.service;
+
+
+import java.awt.List;
+
+import com.klef.soa.sdp.entity.User;
+
+public interface VoteService {
+	
+	//Saving User
+	User saveVoter(User u);
+	
+	//Find User By Id
+	 User findById(Long id);
+	 
+	 List getAll();
+	
+}	

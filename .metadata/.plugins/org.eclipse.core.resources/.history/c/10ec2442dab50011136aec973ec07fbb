@@ -1,0 +1,11 @@
+package com.klef.soa.sdp.service;
+
+import com.klef.soa.sdp.entity.User;
+
+public interface VoteService {
+	
+	//Saving User
+	User saveVoter(User u);
+	
+	
+}	
