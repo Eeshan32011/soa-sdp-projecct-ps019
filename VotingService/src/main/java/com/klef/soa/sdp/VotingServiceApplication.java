@@ -8,7 +8,7 @@ public class VotingServiceApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(VotingServiceApplication.class, args);
-		System.out.println("Voting Service is running..!!!");
+		System.out.println("Voting Service is running bro..!!");
 	}
 
 }

@@ -6,49 +6,48 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.klef.soa.sdp.entity.Voter;
-import com.klef.soa.sdp.repository.VoterRepo;
+import com.klef.soa.sdp.entity.Vote;
+import com.klef.soa.sdp.repository.VoteRepo;
 
 @Service
 public class VoteServiceImpl implements VoteService {
 
-	@Autowired
-    private VoterRepo repo;
+    @Autowired
+    private VoteRepo repo;
 
     @Override
-    public Voter saveVoter(Voter voter) {
+    public Vote saveVote(Vote vote) {
 
-        return repo.save(voter);
+        return repo.save(vote);
     }
 
     @Override
-    public Voter getById(Long id) {
+    public Vote getById(Long id) {
 
         return repo.findById(id).orElse(null);
     }
 
     @Override
-    public List<Voter> getAll() {
+    public List<Vote> getAll() {
 
         return repo.findAll();
     }
 
     @Override
-    public Voter updateUser(Voter v) {
+    public Vote updateVote(Vote v) {
 
-        Optional<Voter> optional = repo.findById(v.getId());
+        Optional<Vote> optional = repo.findById(v.getId());
 
         if(optional.isPresent()) {
 
-            Voter voter = optional.get();
+            Vote vote = optional.get();
 
-            voter.setName(v.getName());
-            voter.setEmail(v.getEmail());
-            voter.setPassword(v.getPassword());
-            voter.setContact(v.getContact());
-            voter.setAge(v.getAge());
+            vote.setVoterId(v.getVoterId());
+            vote.setElectionId(v.getElectionId());
+            vote.setCandidateId(v.getCandidateId());
+            vote.setVotedAt(v.getVotedAt());
 
-            return repo.save(voter);
+            return repo.save(vote);
         }
         else {
 
@@ -57,19 +56,18 @@ public class VoteServiceImpl implements VoteService {
     }
 
     @Override
-    public String deleteUser(Long id) {
+    public String deleteVote(Long id) {
 
         boolean found = repo.existsById(id);
-        Long displayId = id;
 
         if(found) {
 
             repo.deleteById(id);
-            return "Voter With Id: " + displayId + " deleted successfully";
+            return "Vote With Id: " + id + " deleted successfully";
         }
         else {
 
-            return "Voter With ID: " + displayId + " not found.";
+            return "Vote With ID: " + id + " not found.";
         }
     }
 }

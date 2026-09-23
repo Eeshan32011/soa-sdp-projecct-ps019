@@ -1,11 +1,13 @@
 package com.klef.soa.sdp.configuration;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 
+@Configuration
 public class SwaggerConfig {
 
     @Bean
@@ -13,11 +15,11 @@ public class SwaggerConfig {
     {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Voting Service API")
+                        .title("Result Service API")
                         .version("1.0")
-                        .description("REST API Documentation for Voting Microservice")
+                        .description("REST API Documentation for Result Microservice")
                         .contact(new Contact()
-                                .name("EESHAN KOLLIPARA")
-                                .email("eeshankollipara0@gmail.com")));
+                                .name("KLUniversity")
+                                .email("demo@example.com")));
     }
 }

@@ -1,1 +1,8 @@
 /.metadata/
+**/.metadata/
+**/target/
+**/.settings/
+*.classpath
+*.project
+*.factorypath
+/soa-sdp-projecct-ps019/

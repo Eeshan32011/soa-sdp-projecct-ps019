@@ -12,29 +12,23 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "votersdb")
+@Table(name = "resultdb")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Voter 
-{ 
-    @Id 
-    @GeneratedValue(strategy = GenerationType.IDENTITY) 
-    private Long id; 
- 
-    @Column(nullable = false) 
-    private String name; 
- 
-    @Column(nullable = false, unique = true) 
-    private String email; 
- 
-    @Column(nullable = false) 
-    private String password; 
- 
-    @Column(nullable = false, unique = true) 
-    private String contact;
-    
+public class Result
+{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
     @Column(nullable = false)
-    private Integer age;
+    private Long electionId;
+
+    @Column(nullable = false)
+    private Long candidateId;
+
+    @Column(nullable = false)
+    private Integer voteCount;
 }
