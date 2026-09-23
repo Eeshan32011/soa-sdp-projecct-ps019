@@ -37,5 +37,5 @@ public class Voter
     private String contact;
 
     @Column(nullable = false)
-    private Integer age;
+    private int age;
 }

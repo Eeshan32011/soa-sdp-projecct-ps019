@@ -5,17 +5,13 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.klef.soa.sdp.entity.Candidate;
+import com.klef.soa.sdp.dto.CandidateRequest;
+import com.klef.soa.sdp.dto.CandidateResponse;
 import com.klef.soa.sdp.service.CandidateService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/candidate")
@@ -24,64 +20,49 @@ public class CandidateController {
     @Autowired
     private CandidateService service;
 
-    @GetMapping("/")
-    public String check() {
+    @PostMapping("/add")
+    public ResponseEntity<CandidateResponse> saveCandidate(
+            @Valid @RequestBody CandidateRequest request) {
 
-        return "Candidate Service is working..!!!";
+        return new ResponseEntity<>(
+                service.saveCandidate(request),
+                HttpStatus.CREATED
+        );
     }
 
-    @PostMapping("/addCandidate")
-    public ResponseEntity<Candidate> addCandidate(@RequestBody Candidate candidate) {
+    @GetMapping("/{id}")
+    public ResponseEntity<CandidateResponse> getCandidateById(
+            @PathVariable Long id) {
 
-        Candidate c = service.saveCandidate(candidate);
-
-        return ResponseEntity.status(201).body(c);
+        return ResponseEntity.ok(
+                service.getCandidateById(id)
+        );
     }
 
-    @GetMapping("/displayall")
-    public ResponseEntity<List<Candidate>> displayAllCandidates(){
+    @GetMapping("/all")
+    public ResponseEntity<List<CandidateResponse>> getAllCandidates() {
 
-        List<Candidate> l = service.getAll();
-
-        return ResponseEntity.ok(l);
+        return ResponseEntity.ok(
+                service.getAllCandidates()
+        );
     }
 
-    @GetMapping("/display")
-    public ResponseEntity<?> displayById(@RequestParam Long id){
+    @PutMapping("/{id}")
+    public ResponseEntity<CandidateResponse> updateCandidate(
+            @PathVariable Long id,
+            @Valid @RequestBody CandidateRequest request) {
 
-        Candidate c = service.getById(id);
-
-        if(c != null) {
-
-            return ResponseEntity.ok(c);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Candidate Id not found..!!!");
-        }
+        return ResponseEntity.ok(
+                service.updateCandidate(id, request)
+        );
     }
 
-    @DeleteMapping("/delete")
-    public ResponseEntity<?> deleteCandidate(@RequestParam Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteCandidate(
+            @PathVariable Long id) {
 
-        String msg = service.deleteCandidate(id);
-
-        return ResponseEntity.ok(msg);
-    }
-
-    @PutMapping("/update")
-    public ResponseEntity<?> updateCandidate(@RequestBody Candidate candidate){
-
-        Candidate c = service.updateCandidate(candidate);
-
-        if(c != null) {
-
-            return ResponseEntity.ok(c);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Candidate Id not found..!!!");
-        }
+        return ResponseEntity.ok(
+                service.deleteCandidate(id)
+        );
     }
 }

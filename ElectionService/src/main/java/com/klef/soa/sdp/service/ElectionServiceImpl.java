@@ -1,12 +1,15 @@
 package com.klef.soa.sdp.service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.soa.sdp.dto.ElectionRequest;
+import com.klef.soa.sdp.dto.ElectionResponse;
 import com.klef.soa.sdp.entity.Election;
+import com.klef.soa.sdp.exception.ResourceNotFoundException;
 import com.klef.soa.sdp.repository.ElectionRepo;
 
 @Service
@@ -16,61 +19,81 @@ public class ElectionServiceImpl implements ElectionService {
     private ElectionRepo repo;
 
     @Override
-    public Election saveElection(Election election) {
+    public ElectionResponse saveElection(ElectionRequest request) {
 
-        return repo.save(election);
+        Election election = Election.builder()
+                .electionName(request.getElectionName())
+                .description(request.getDescription())
+                .startTime(request.getStartTime())
+                .endTime(request.getEndTime())
+                .build();
+
+        Election savedElection = repo.save(election);
+
+        return mapToResponse(savedElection);
     }
 
     @Override
-    public Election getById(Long id) {
+    public ElectionResponse getElectionById(Long id) {
 
-        return repo.findById(id).orElse(null);
+        Election election = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Election not found with id: " + id));
+
+        return mapToResponse(election);
     }
 
     @Override
-    public List<Election> getAll() {
+    public List<ElectionResponse> getAllElections() {
 
-        return repo.findAll();
+        return repo.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Election updateElection(Election e) {
+    public ElectionResponse updateElection(
+            Long id,
+            ElectionRequest request) {
 
-        Optional<Election> optional = repo.findById(e.getId());
+        Election election = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Election not found with id: " + id));
 
-        if(optional.isPresent()) {
+        election.setElectionName(request.getElectionName());
+        election.setDescription(request.getDescription());
+        election.setStartTime(request.getStartTime());
+        election.setEndTime(request.getEndTime());
 
-            Election election = optional.get();
+        Election updatedElection = repo.save(election);
 
-            election.setElectionName(e.getElectionName());
-            election.setDescription(e.getDescription());
-            election.setStartTime(e.getStartTime());
-            election.setEndTime(e.getEndTime());
- 
-            return repo.save(election);
-        }
-        else {
-
-            return null;
-        }
+        return mapToResponse(updatedElection);
     }
 
     @Override
     public String deleteElection(Long id) {
 
-        boolean found = repo.existsById(id);
+        Election election = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Election not found with id: " + id));
 
-        Long displayId = id;
+        repo.delete(election);
 
-        if(found) {
+        return "Election with ID: " + id + " deleted successfully";
+    }
 
-            repo.deleteById(id);
+    private ElectionResponse mapToResponse(Election election) {
 
-            return "Election With Id: " + displayId + " deleted successfully";
-        }
-        else {
-
-            return "Election With ID: " + displayId + " not found.";
-        }
+        return ElectionResponse.builder()
+                .id(election.getId())
+                .electionName(election.getElectionName())
+                .description(election.getDescription())
+                .startTime(election.getStartTime())
+                .endTime(election.getEndTime())
+                .build();
     }
 }

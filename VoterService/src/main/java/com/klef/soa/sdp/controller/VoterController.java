@@ -5,84 +5,65 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.klef.soa.sdp.entity.Voter;
+import com.klef.soa.sdp.dto.VoterRequest;
+import com.klef.soa.sdp.dto.VoterResponse;
 import com.klef.soa.sdp.service.VoterService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/voter")
+@CrossOrigin
 public class VoterController {
 
     @Autowired
     private VoterService service;
 
-    @GetMapping("/")
-    public String check() {
+    // Add Voter
+    @PostMapping("/add")
+    public ResponseEntity<VoterResponse> saveVoter(@Valid @RequestBody VoterRequest request) {
 
-        return "Voter Service is working..!!!";
+        VoterResponse response = service.saveVoter(request);
+
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @PostMapping("/addVoter")
-    public ResponseEntity<Voter> addVoter(@RequestBody Voter voter) {
+    // Get Voter By ID
+    @GetMapping("/{id}")
+    public ResponseEntity<VoterResponse> getById(@PathVariable Long id) {
 
-        Voter v = service.saveVoter(voter);
+        VoterResponse response = service.getById(id);
 
-        return ResponseEntity.status(201).body(v);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @GetMapping("/displayall")
-    public ResponseEntity<List<Voter>> displayAllVoters(){
+    // Get All Voters
+    @GetMapping("/all")
+    public ResponseEntity<List<VoterResponse>> getAll() {
 
-        List<Voter> l = service.getAll();
+        List<VoterResponse> response = service.getAll();
 
-        return ResponseEntity.ok(l);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @GetMapping("/display")
-    public ResponseEntity<?> displayById(@RequestParam Long id){
+    // Update Voter
+    @PutMapping("/{id}")
+    public ResponseEntity<VoterResponse> updateVoter(@PathVariable Long id, @Valid @RequestBody VoterRequest request) {
 
-        Voter v = service.getById(id);
+        VoterResponse response = service.updateVoter(id, request);
 
-        if(v != null) {
-
-            return ResponseEntity.ok(v);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Voter Id not found..!!!");
-        }
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
-    @DeleteMapping("/delete")
-    public ResponseEntity<?> deleteVoter(@RequestParam Long id){
+    // Delete Voter
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteVoter(
+            @PathVariable Long id) {
 
-        String msg = service.deleteVoter(id);
+        String response = service.deleteVoter(id);
 
-        return ResponseEntity.ok(msg);
-    }
-
-    @PutMapping("/update")
-    public ResponseEntity<?> updateVoter(@RequestBody Voter voter){
-
-        Voter v = service.updateVoter(voter);
-
-        if(v != null) {
-
-            return ResponseEntity.ok(v);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Voter Id not found..!!!");
-        }
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 }
