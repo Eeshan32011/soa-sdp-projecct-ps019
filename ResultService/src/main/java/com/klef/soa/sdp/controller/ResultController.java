@@ -3,6 +3,7 @@ package com.klef.soa.sdp.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -42,6 +43,8 @@ public class ResultController {
     public ResponseEntity<List<Result>> displayAllResults(){
 
         List<Result> l = service.getAll();
+        
+        System.out.println("Product Service instance running on port: " + port);
 
         return ResponseEntity.ok(l);
     }
@@ -84,5 +87,13 @@ public class ResultController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("Result Id not found..!!!");
         }
+    }
+    @Value("${server.port}")
+    private String port;
+
+    @GetMapping("/instance")
+    public String instance()
+    {
+    return "Product Service instance running on port: " + port;
     }
 }
