@@ -1,12 +1,15 @@
 package com.klef.soa.sdp.service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.soa.sdp.dto.CandidateRequest;
+import com.klef.soa.sdp.dto.CandidateResponse;
 import com.klef.soa.sdp.entity.Candidate;
+import com.klef.soa.sdp.exception.ResourceNotFoundException;
 import com.klef.soa.sdp.repository.CandidateRepo;
 
 @Service
@@ -16,60 +19,78 @@ public class CandidateServiceImpl implements CandidateService {
     private CandidateRepo repo;
 
     @Override
-    public Candidate saveCandidate(Candidate candidate) {
+    public CandidateResponse saveCandidate(CandidateRequest request) {
 
-        return repo.save(candidate);
+        Candidate candidate = Candidate.builder()
+                .candidateName(request.getCandidateName())
+                .partyName(request.getPartyName())
+                .electionId(request.getElectionId())
+                .build();
+
+        Candidate savedCandidate = repo.save(candidate);
+
+        return mapToResponse(savedCandidate);
     }
 
     @Override
-    public Candidate getById(Long id) {
+    public CandidateResponse getCandidateById(Long id) {
 
-        return repo.findById(id).orElse(null);
+        Candidate candidate = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Candidate not found with id: " + id));
+
+        return mapToResponse(candidate);
     }
 
     @Override
-    public List<Candidate> getAll() {
+    public List<CandidateResponse> getAllCandidates() {
 
-        return repo.findAll();
+        return repo.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public Candidate updateCandidate(Candidate c) {
+    public CandidateResponse updateCandidate(
+            Long id,
+            CandidateRequest request) {
 
-        Optional<Candidate> optional = repo.findById(c.getId());
+        Candidate candidate = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Candidate not found with id: " + id));
 
-        if(optional.isPresent()) {
+        candidate.setCandidateName(request.getCandidateName());
+        candidate.setPartyName(request.getPartyName());
+        candidate.setElectionId(request.getElectionId());
 
-            Candidate candidate = optional.get();
+        Candidate updatedCandidate = repo.save(candidate);
 
-            candidate.setCandidateName(c.getCandidateName());
-            candidate.setPartyName(c.getPartyName());
-            candidate.setElectionId(c.getElectionId());
-
-            return repo.save(candidate);
-        }
-        else {
-
-            return null;
-        }
+        return mapToResponse(updatedCandidate);
     }
 
     @Override
     public String deleteCandidate(Long id) {
 
-        boolean found = repo.existsById(id);
+        Candidate candidate = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Candidate not found with id: " + id));
 
-        Long displayId = id;
+        repo.delete(candidate);
 
-        if(found) {
+        return "Candidate with ID: " + id + " deleted successfully";
+    }
 
-            repo.deleteById(id);
+    private CandidateResponse mapToResponse(Candidate candidate) {
 
-            return "Candidate With Id: " + displayId + " deleted successfully";
-        }
-        else {
-
-            return "Candidate With ID: " + displayId + " not found.";
-        }
+        return CandidateResponse.builder()
+                .id(candidate.getId())
+                .candidateName(candidate.getCandidateName())
+                .partyName(candidate.getPartyName())
+                .electionId(candidate.getElectionId())
+                .build();
     }
 }

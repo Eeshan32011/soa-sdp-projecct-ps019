@@ -2,22 +2,24 @@ package com.klef.soa.sdp.service;
 
 import java.util.List;
 
-import com.klef.soa.sdp.entity.Election;
+import com.klef.soa.sdp.dto.ElectionRequest;
+import com.klef.soa.sdp.dto.ElectionResponse;
 
 public interface ElectionService {
 
-    // Saving Election
-    Election saveElection(Election election);
+	//save Election 
+    ElectionResponse saveElection(ElectionRequest request);
 
-    // Find Election By Id
-    Election getById(Long id);
+    //Get Election Details by electionId
+    ElectionResponse getElectionById(Long id);
 
-    // Get all elections
-    List<Election> getAll();
+    //Get all Election details
+    List<ElectionResponse> getAllElections();
 
-    // Update Election
-    Election updateElection(Election election);
-
-    // Delete Election
+    //Update Election Details by using election Id
+    ElectionResponse updateElection(Long id, ElectionRequest request);
+    
+    //Deleting the Election
     String deleteElection(Long id);
+    
 }

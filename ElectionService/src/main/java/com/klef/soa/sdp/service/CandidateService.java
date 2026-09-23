@@ -2,22 +2,24 @@ package com.klef.soa.sdp.service;
 
 import java.util.List;
 
-import com.klef.soa.sdp.entity.Candidate;
+import com.klef.soa.sdp.dto.CandidateRequest;
+import com.klef.soa.sdp.dto.CandidateResponse;
 
 public interface CandidateService {
 
-    // Saving Candidate
-    Candidate saveCandidate(Candidate candidate);
+	//Creating Voter as candidate
+    CandidateResponse saveCandidate(CandidateRequest request);
 
-    // Find Candidate By Id
-    Candidate getById(Long id);
+    //Getting candidate by ID
+    CandidateResponse getCandidateById(Long id);
 
-    // Get all candidates
-    List<Candidate> getAll();
+    //Get all candidate details
+    List<CandidateResponse> getAllCandidates();
 
-    // Update Candidate
-    Candidate updateCandidate(Candidate candidate);
+    //Updating candidate details by id
+    CandidateResponse updateCandidate(Long id, CandidateRequest request);
 
-    // Delete Candidate
+    //Delete candidate
     String deleteCandidate(Long id);
+    
 }

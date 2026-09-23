@@ -5,17 +5,13 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import com.klef.soa.sdp.entity.Election;
+import com.klef.soa.sdp.dto.ElectionRequest;
+import com.klef.soa.sdp.dto.ElectionResponse;
 import com.klef.soa.sdp.service.ElectionService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/election")
@@ -24,65 +20,49 @@ public class ElectionController {
     @Autowired
     private ElectionService service;
 
-    @GetMapping("/")
-    public String check() {
+    @PostMapping("/add")
+    public ResponseEntity<ElectionResponse> saveElection(
+            @Valid @RequestBody ElectionRequest request) {
 
-        return "Election Service is working..!!!";
+        return new ResponseEntity<>(
+                service.saveElection(request),
+                HttpStatus.CREATED
+        );
     }
 
-    @PostMapping("/addElection")
-    public ResponseEntity<Election> addElection(@RequestBody Election election) {
+    @GetMapping("/{id}")
+    public ResponseEntity<ElectionResponse> getElectionById(
+            @PathVariable Long id) {
 
-        Election e = service.saveElection(election);
-
-        return ResponseEntity.status(201).body(e);
+        return ResponseEntity.ok(
+                service.getElectionById(id)
+        );
     }
 
-    @GetMapping("/displayall")
-    public ResponseEntity<List<Election>> displayAllElections(){
+    @GetMapping("/all")
+    public ResponseEntity<List<ElectionResponse>> getAllElections() {
 
-        List<Election> l = service.getAll();
-
-        return ResponseEntity.ok(l);
+        return ResponseEntity.ok(
+                service.getAllElections()
+        );
     }
 
-    @GetMapping("/display")
-    public ResponseEntity<?> displayById(@RequestParam Long id){
+    @PutMapping("/{id}")
+    public ResponseEntity<ElectionResponse> updateElection(
+            @PathVariable Long id,
+            @Valid @RequestBody ElectionRequest request) {
 
-        Election e = service.getById(id);
-
-        if(e != null) {
-
-            return ResponseEntity.ok(e);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Election Id not found..!!!");
-        }
+        return ResponseEntity.ok(
+                service.updateElection(id, request)
+        );
     }
 
-    @DeleteMapping("/delete")
-    public ResponseEntity<?> deleteElection(@RequestParam Long id) {
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteElection(
+            @PathVariable Long id) {
 
-        String msg = service.deleteElection(id);
-
-        return ResponseEntity.ok(msg);
-    }
-
-    @PutMapping("/update")
-    public ResponseEntity<?> updateElection(@RequestBody Election election){
-
-        Election e = service.updateElection(election);
-
-        if(e != null) {
-
-            return ResponseEntity.ok(e);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Election Id not found..!!!");
-        }
+        return ResponseEntity.ok(
+                service.deleteElection(id)
+        );
     }
 }
