@@ -3,6 +3,7 @@ package com.klef.soa.sdp.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -40,7 +41,10 @@ public class VoteController {
 
     @GetMapping("/displayall")
     public ResponseEntity<List<Vote>> displayAllVotes(){
+    	
+    	System.out.println("Product Service instance running on port: " + port);
 
+    	
         List<Vote> l = service.getAll();
 
         return ResponseEntity.ok(l);
@@ -84,5 +88,13 @@ public class VoteController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("Vote Id not found..!!!");
         }
+    }
+    @Value("${server.port}")
+    private String port;
+
+    @GetMapping("/instance")
+    public String instance()
+    {
+    return "Product Service instance running on port: " + port;
     }
 }
