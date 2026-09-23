@@ -44,7 +44,7 @@ public class ResultController {
 
         List<Result> l = service.getAll();
         
-        System.out.println("Product Service instance running on port: " + port);
+        System.out.println("Result Service running on port: " + port);
 
         return ResponseEntity.ok(l);
     }

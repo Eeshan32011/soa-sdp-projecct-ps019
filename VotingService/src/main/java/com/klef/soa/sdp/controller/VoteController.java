@@ -42,7 +42,7 @@ public class VoteController {
     @GetMapping("/displayall")
     public ResponseEntity<List<Vote>> displayAllVotes(){
     	
-    	System.out.println("Product Service instance running on port: " + port);
+    	System.out.println("Voting Service running on port: " + port);
 
     	
         List<Vote> l = service.getAll();
