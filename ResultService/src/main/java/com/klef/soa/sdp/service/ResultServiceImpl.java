@@ -1,12 +1,15 @@
 package com.klef.soa.sdp.service;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.soa.sdp.dto.ResultRequest;
+import com.klef.soa.sdp.dto.ResultResponse;
 import com.klef.soa.sdp.entity.Result;
+import com.klef.soa.sdp.exception.ResourceNotFoundException;
 import com.klef.soa.sdp.repository.ResultRepo;
 
 @Service
@@ -16,60 +19,76 @@ public class ResultServiceImpl implements ResultService {
     private ResultRepo repo;
 
     @Override
-    public Result saveResult(Result result) {
+    public ResultResponse saveResult(ResultRequest request) {
 
-        return repo.save(result);
+        Result result = Result.builder()
+                .electionId(request.getElectionId())
+                .candidateId(request.getCandidateId())
+                .voteCount(request.getVoteCount())
+                .build();
+
+        Result savedResult = repo.save(result);
+
+        return mapToResponse(savedResult);
     }
 
     @Override
-    public Result getById(Long id) {
+    public List<ResultResponse> getAll() {
 
-        return repo.findById(id).orElse(null);
+        return repo.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public List<Result> getAll() {
+    public ResultResponse getById(Long id) {
 
-        return repo.findAll();
+        Result result = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Result not found with id: " + id));
+
+        return mapToResponse(result);
     }
 
     @Override
-    public Result updateResult(Result r) {
+    public ResultResponse updateResult(Long id, ResultRequest request) {
 
-        Optional<Result> optional = repo.findById(r.getId());
+        Result result = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Result not found with id: " + id));
 
-        if(optional.isPresent()) {
+        result.setElectionId(request.getElectionId());
+        result.setCandidateId(request.getCandidateId());
+        result.setVoteCount(request.getVoteCount());
 
-            Result result = optional.get();
+        Result updatedResult = repo.save(result);
 
-            result.setElectionId(r.getElectionId());
-            result.setCandidateId(r.getCandidateId());
-            result.setVoteCount(r.getVoteCount());
-
-            return repo.save(result);
-        }
-        else {
-
-            return null;
-        }
+        return mapToResponse(updatedResult);
     }
 
     @Override
     public String deleteResult(Long id) {
 
-        boolean found = repo.existsById(id);
+        Result result = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Result not found with id: " + id));
 
-        Long displayId = id;
+        repo.delete(result);
 
-        if(found) {
+        return "Result with id: " + id + " deleted successfully";
+    }
 
-            repo.deleteById(id);
+    private ResultResponse mapToResponse(Result result) {
 
-            return "Result With Id: " + displayId + " deleted successfully";
-        }
-        else {
-
-            return "Result With ID: " + displayId + " not found.";
-        }
+        return ResultResponse.builder()
+                .id(result.getId())
+                .electionId(result.getElectionId())
+                .candidateId(result.getCandidateId())
+                .voteCount(result.getVoteCount())
+                .build();
     }
 }

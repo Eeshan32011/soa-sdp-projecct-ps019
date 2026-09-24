@@ -15,8 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.klef.soa.sdp.entity.Result;
+import com.klef.soa.sdp.dto.ResultRequest;
+import com.klef.soa.sdp.dto.ResultResponse;
 import com.klef.soa.sdp.service.ResultService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/result")
@@ -25,6 +28,9 @@ public class ResultController {
     @Autowired
     private ResultService service;
 
+    @Value("${server.port}")
+    private String port;
+
     @GetMapping("/")
     public String check() {
 
@@ -32,31 +38,32 @@ public class ResultController {
     }
 
     @PostMapping("/addResult")
-    public ResponseEntity<Result> addResult(@RequestBody Result result) {
+    public ResponseEntity<ResultResponse> addResult(
+            @Valid @RequestBody ResultRequest request) {
 
-        Result r = service.saveResult(result);
+        ResultResponse response = service.saveResult(request);
 
-        return ResponseEntity.status(201).body(r);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/displayall")
-    public ResponseEntity<List<Result>> displayAllResults(){
+    public ResponseEntity<List<ResultResponse>> displayAllResults() {
 
-        List<Result> l = service.getAll();
-        
+        List<ResultResponse> list = service.getAll();
+
         System.out.println("Result Service running on port: " + port);
 
-        return ResponseEntity.ok(l);
+        return ResponseEntity.ok(list);
     }
 
     @GetMapping("/display")
-    public ResponseEntity<?> displayById(@RequestParam Long id){
+    public ResponseEntity<?> displayById(@RequestParam Long id) {
 
-        Result r = service.getById(id);
+        ResultResponse response = service.getById(id);
 
-        if(r != null) {
+        if(response != null) {
 
-            return ResponseEntity.ok(r);
+            return ResponseEntity.ok(response);
         }
         else {
 
@@ -74,13 +81,15 @@ public class ResultController {
     }
 
     @PutMapping("/update")
-    public ResponseEntity<?> updateResult(@RequestBody Result result){
+    public ResponseEntity<?> updateResult(
+            @RequestParam Long id,
+            @Valid @RequestBody ResultRequest request) {
 
-        Result r = service.updateResult(result);
+        ResultResponse response = service.updateResult(id, request);
 
-        if(r != null) {
+        if(response != null) {
 
-            return ResponseEntity.ok(r);
+            return ResponseEntity.ok(response);
         }
         else {
 
@@ -88,12 +97,10 @@ public class ResultController {
                     .body("Result Id not found..!!!");
         }
     }
-    @Value("${server.port}")
-    private String port;
 
     @GetMapping("/instance")
-    public String instance()
-    {
-    return "Product Service instance running on port: " + port;
+    public String instance() {
+
+        return "Result Service instance running on port: " + port;
     }
 }

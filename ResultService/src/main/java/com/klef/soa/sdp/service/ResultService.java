@@ -2,21 +2,22 @@ package com.klef.soa.sdp.service;
 
 import java.util.List;
 
-import com.klef.soa.sdp.entity.Result;
+import com.klef.soa.sdp.dto.ResultRequest;
+import com.klef.soa.sdp.dto.ResultResponse;
 
 public interface ResultService {
 
     // Saving Result
-    Result saveResult(Result result);
+    ResultResponse saveResult(ResultRequest request);
 
     // Find Result By Id
-    Result getById(Long id);
+    ResultResponse getById(Long id);
 
     // Get all results
-    List<Result> getAll();
+    List<ResultResponse> getAll();
 
     // Update Result
-    Result updateResult(Result result);
+    ResultResponse updateResult(Long id, ResultRequest request);
 
     // Delete Result
     String deleteResult(Long id);
