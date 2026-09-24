@@ -2,17 +2,18 @@ package com.klef.soa.sdp.service;
 
 import java.util.List;
 
-import com.klef.soa.sdp.entity.Vote;
+import com.klef.soa.sdp.dto.VotingRequest;
+import com.klef.soa.sdp.dto.VotingResponse;
 
 public interface VoteService {
 
-    Vote saveVote(Vote vote);
+    VotingResponse saveVote(VotingRequest request);
 
-    Vote getById(Long id);
+    VotingResponse getById(Long id);
 
-    List<Vote> getAll();
+    List<VotingResponse> getAll();
 
-    Vote updateVote(Vote vote);
+    VotingResponse updateVote(Long id, VotingRequest request);
 
     String deleteVote(Long id);
 }

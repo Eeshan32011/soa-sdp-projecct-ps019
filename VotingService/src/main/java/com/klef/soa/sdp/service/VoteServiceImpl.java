@@ -1,11 +1,14 @@
 package com.klef.soa.sdp.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.soa.sdp.dto.VotingRequest;
+import com.klef.soa.sdp.dto.VotingResponse;
 import com.klef.soa.sdp.entity.Vote;
 import com.klef.soa.sdp.repository.VoteRepo;
 
@@ -16,58 +19,75 @@ public class VoteServiceImpl implements VoteService {
     private VoteRepo repo;
 
     @Override
-    public Vote saveVote(Vote vote) {
+    public VotingResponse saveVote(VotingRequest request) {
 
-        return repo.save(vote);
+        Vote vote = Vote.builder()
+                .voterId(request.getVoterId())
+                .electionId(request.getElectionId())
+                .candidateId(request.getCandidateId())
+                .votedAt(LocalDateTime.now())
+                .build();
+
+        Vote savedVote = repo.save(vote);
+
+        return mapToResponse(savedVote);
     }
 
     @Override
-    public Vote getById(Long id) {
+    public List<VotingResponse> getAll() {
 
-        return repo.findById(id).orElse(null);
+        return repo.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
     }
 
     @Override
-    public List<Vote> getAll() {
+    public VotingResponse getById(Long id) {
 
-        return repo.findAll();
+        Vote vote = repo.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Vote not found with id: " + id));
+
+        return mapToResponse(vote);
     }
 
     @Override
-    public Vote updateVote(Vote v) {
+    public VotingResponse updateVote(Long id, VotingRequest request) {
 
-        Optional<Vote> optional = repo.findById(v.getId());
+        Vote vote = repo.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Vote not found with id: " + id));
 
-        if(optional.isPresent()) {
+        vote.setVoterId(request.getVoterId());
+        vote.setElectionId(request.getElectionId());
+        vote.setCandidateId(request.getCandidateId());
 
-            Vote vote = optional.get();
+        Vote updatedVote = repo.save(vote);
 
-            vote.setVoterId(v.getVoterId());
-            vote.setElectionId(v.getElectionId());
-            vote.setCandidateId(v.getCandidateId());
-            vote.setVotedAt(v.getVotedAt());
-
-            return repo.save(vote);
-        }
-        else {
-
-            return null;
-        }
+        return mapToResponse(updatedVote);
     }
 
     @Override
     public String deleteVote(Long id) {
 
-        boolean found = repo.existsById(id);
+        Vote vote = repo.findById(id)
+                .orElseThrow(() ->
+                        new RuntimeException("Vote not found with id: " + id));
 
-        if(found) {
+        repo.delete(vote);
 
-            repo.deleteById(id);
-            return "Vote With Id: " + id + " deleted successfully";
-        }
-        else {
+        return "Vote with id: " + id + " deleted successfully";
+    }
 
-            return "Vote With ID: " + id + " not found.";
-        }
+    private VotingResponse mapToResponse(Vote vote) {
+
+        return VotingResponse.builder()
+                .id(vote.getId())
+                .voterId(vote.getVoterId())
+                .electionId(vote.getElectionId())
+                .candidateId(vote.getCandidateId())
+                .votedAt(vote.getVotedAt())
+                .build();
     }
 }

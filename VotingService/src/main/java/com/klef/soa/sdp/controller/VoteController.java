@@ -15,8 +15,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.klef.soa.sdp.entity.Vote;
+import com.klef.soa.sdp.dto.VotingRequest;
+import com.klef.soa.sdp.dto.VotingResponse;
 import com.klef.soa.sdp.service.VoteService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/vote")
@@ -25,6 +28,9 @@ public class VoteController {
     @Autowired
     private VoteService service;
 
+    @Value("${server.port}")
+    private String port;
+
     @GetMapping("/")
     public String check() {
 
@@ -32,32 +38,32 @@ public class VoteController {
     }
 
     @PostMapping("/cast")
-    public ResponseEntity<Vote> castVote(@RequestBody Vote vote) {
+    public ResponseEntity<VotingResponse> castVote(
+            @Valid @RequestBody VotingRequest request) {
 
-        Vote v = service.saveVote(vote);
+        VotingResponse response = service.saveVote(request);
 
-        return ResponseEntity.status(201).body(v);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("/displayall")
-    public ResponseEntity<List<Vote>> displayAllVotes(){
-    	
-    	System.out.println("Voting Service running on port: " + port);
+    public ResponseEntity<List<VotingResponse>> displayAllVotes() {
 
-    	
-        List<Vote> l = service.getAll();
+        System.out.println("Voting Service running on port: " + port);
 
-        return ResponseEntity.ok(l);
+        List<VotingResponse> list = service.getAll();
+
+        return ResponseEntity.ok(list);
     }
 
     @GetMapping("/display")
-    public ResponseEntity<?> displayById(@RequestParam Long id){
+    public ResponseEntity<?> displayById(@RequestParam Long id) {
 
-        Vote v = service.getById(id);
+        VotingResponse response = service.getById(id);
 
-        if(v != null) {
+        if(response != null) {
 
-            return ResponseEntity.ok(v);
+            return ResponseEntity.ok(response);
         }
         else {
 
@@ -75,13 +81,15 @@ public class VoteController {
     }
 
     @PutMapping("/update")
-    public ResponseEntity<?> updateVote(@RequestBody Vote vote){
+    public ResponseEntity<?> updateVote(
+            @RequestParam Long id,
+            @Valid @RequestBody VotingRequest request) {
 
-        Vote v = service.updateVote(vote);
+        VotingResponse response = service.updateVote(id, request);
 
-        if(v != null) {
+        if(response != null) {
 
-            return ResponseEntity.ok(v);
+            return ResponseEntity.ok(response);
         }
         else {
 
@@ -89,12 +97,10 @@ public class VoteController {
                     .body("Vote Id not found..!!!");
         }
     }
-    @Value("${server.port}")
-    private String port;
 
     @GetMapping("/instance")
-    public String instance()
-    {
-    return "Product Service instance running on port: " + port;
+    public String instance() {
+
+        return "Voting Service instance running on port: " + port;
     }
 }
