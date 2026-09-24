@@ -37,4 +37,5 @@ public class Vote
 
     @Column(nullable = false)
     private LocalDateTime votedAt;
+  
 }
