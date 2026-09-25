@@ -15,7 +15,7 @@ public class SwaggerConfig {
     {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Result Service API")
+                        .title("Voting Service API")
                         .version("1.0")
                         .description("REST API Documentation for Result Microservice")
                         .contact(new Contact()
