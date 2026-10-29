@@ -49,7 +49,8 @@ public class SecurityConfig {
                     "/swagger-ui/**",
                     "/v3/api-docs/**"
                 ).permitAll()
-
+                
+                .requestMatchers("/voter/display/*").permitAll()
                 .anyRequest().authenticated()
             )
 

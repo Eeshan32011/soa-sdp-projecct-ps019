@@ -1,3 +1,4 @@
+
 package com.klef.soa.sdp.controller;
 
 import java.util.List;
@@ -5,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.klef.soa.sdp.dto.ElectionRequest;
@@ -20,6 +22,8 @@ public class ElectionController {
     @Autowired
     private ElectionService service;
 
+    // Only ADMIN can create an election
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/add")
     public ResponseEntity<ElectionResponse> saveElection(
             @Valid @RequestBody ElectionRequest request) {
@@ -30,6 +34,8 @@ public class ElectionController {
         );
     }
 
+    // Authenticated users can view an election
+    @PreAuthorize("hasAnyRole('ADMIN', 'VOTER', 'CANDIDATE')")
     @GetMapping("/{id}")
     public ResponseEntity<ElectionResponse> getElectionById(
             @PathVariable Long id) {
@@ -39,6 +45,8 @@ public class ElectionController {
         );
     }
 
+    // Authenticated users can view all elections
+    @PreAuthorize("hasAnyRole('ADMIN', 'VOTER', 'CANDIDATE')")
     @GetMapping("/all")
     public ResponseEntity<List<ElectionResponse>> getAllElections() {
 
@@ -47,6 +55,8 @@ public class ElectionController {
         );
     }
 
+    // Only ADMIN can update an election
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ElectionResponse> updateElection(
             @PathVariable Long id,
@@ -57,6 +67,8 @@ public class ElectionController {
         );
     }
 
+    // Only ADMIN can delete an election
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteElection(
             @PathVariable Long id) {
