@@ -6,11 +6,14 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.klef.soa.sdp.client.VoterClient;
 import com.klef.soa.sdp.dto.CandidateRequest;
 import com.klef.soa.sdp.dto.CandidateResponse;
+import com.klef.soa.sdp.dto.VoterResponse;
 import com.klef.soa.sdp.entity.Candidate;
 import com.klef.soa.sdp.exception.ResourceNotFoundException;
 import com.klef.soa.sdp.repository.CandidateRepo;
+import com.klef.soa.sdp.repository.ElectionRepo;
 
 @Service
 public class CandidateServiceImpl implements CandidateService {
@@ -18,13 +21,49 @@ public class CandidateServiceImpl implements CandidateService {
     @Autowired
     private CandidateRepo repo;
 
+    @Autowired
+    private ElectionRepo electionRepo;
+
+    @Autowired
+    private VoterClient voterClient;
+
     @Override
     public CandidateResponse saveCandidate(CandidateRequest request) {
 
+        // Check whether the election exists
+        electionRepo.findById(request.getElectionId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Election not found with ID: "
+                                        + request.getElectionId()));
+
+        // Prevent duplicate candidacy in the same election
+        if (repo.existsByVoterIdAndElectionId(
+                request.getVoterId(), request.getElectionId())) {
+
+            throw new IllegalArgumentException(
+                    "This voter already has a candidacy for this election");
+        }
+
+        // Retrieve voter details from VoterService
+        VoterResponse voter =
+                voterClient.getVoterById(request.getVoterId());
+
+        if (voter == null || voter.getId() == null
+                || voter.getName() == null
+                || voter.getName().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Valid voter details could not be retrieved");
+        }
+
+        // Create a pending candidate nomination
         Candidate candidate = Candidate.builder()
-                .candidateName(request.getCandidateName())
+                .voterId(voter.getId())
+                .candidateName(voter.getName())
                 .partyName(request.getPartyName())
                 .electionId(request.getElectionId())
+                .status("PENDING")
                 .build();
 
         Candidate savedCandidate = repo.save(candidate);
@@ -54,17 +93,15 @@ public class CandidateServiceImpl implements CandidateService {
 
     @Override
     public CandidateResponse updateCandidate(
-            Long id,
-            CandidateRequest request) {
+            Long id, CandidateRequest request) {
 
         Candidate candidate = repo.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Candidate not found with id: " + id));
 
-        candidate.setCandidateName(request.getCandidateName());
+        // Keep voter ID, candidate name and election ID unchanged
         candidate.setPartyName(request.getPartyName());
-        candidate.setElectionId(request.getElectionId());
 
         Candidate updatedCandidate = repo.save(candidate);
 
@@ -88,9 +125,11 @@ public class CandidateServiceImpl implements CandidateService {
 
         return CandidateResponse.builder()
                 .id(candidate.getId())
+                .voterId(candidate.getVoterId())
                 .candidateName(candidate.getCandidateName())
                 .partyName(candidate.getPartyName())
                 .electionId(candidate.getElectionId())
+                .status(candidate.getStatus())
                 .build();
     }
 }

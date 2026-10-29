@@ -25,6 +25,11 @@ public class JwtFilter extends OncePerRequestFilter {
 
     @Autowired
     private VoterService service;
+    
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getServletPath().startsWith("/voter/display/");
+    }
 
     @Override
     protected void doFilterInternal(

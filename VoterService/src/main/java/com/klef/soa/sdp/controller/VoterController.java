@@ -22,6 +22,7 @@ import com.klef.soa.sdp.dto.VoterRequest;
 import com.klef.soa.sdp.dto.VoterResponse;
 import com.klef.soa.sdp.service.VoterService;
 
+import jakarta.annotation.security.PermitAll;
 import jakarta.validation.Valid;
 
 @RestController
@@ -53,14 +54,14 @@ public class VoterController {
         );
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PermitAll
     @GetMapping("/displayall")
     public ResponseEntity<List<VoterResponse>> getAllVoters() {
 
         return ResponseEntity.ok(service.getAll());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','VOTER','CANDIDATE')")
+
     @GetMapping("/display/{id}")
     public ResponseEntity<VoterResponse> getVoterById(
             @PathVariable Long id) {
