@@ -97,10 +97,4 @@ public class ResultController {
                     .body("Result Id not found..!!!");
         }
     }
-
-    @GetMapping("/instance")
-    public String instance() {
-
-        return "Result Service instance running on port: " + port;
-    }
 }
