@@ -24,8 +24,7 @@ public class CandidateController {
     // Only ADMIN can add a candidate
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/add")
-    public ResponseEntity<CandidateResponse> saveCandidate(
-            @Valid @RequestBody CandidateRequest request) {
+    public ResponseEntity<CandidateResponse> saveCandidate(@Valid @RequestBody CandidateRequest request) {
 
         return new ResponseEntity<>(
                 service.saveCandidate(request),
@@ -57,9 +56,7 @@ public class CandidateController {
     // Only ADMIN can update a candidate
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<CandidateResponse> updateCandidate(
-            @PathVariable Long id,
-            @Valid @RequestBody CandidateRequest request) {
+    public ResponseEntity<CandidateResponse> updateCandidate(@PathVariable Long id,@Valid @RequestBody CandidateRequest request) {
 
         return ResponseEntity.ok(
                 service.updateCandidate(id, request)
