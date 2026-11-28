@@ -1,6 +1,8 @@
 package com.klef.soa.sdp.controller;
 
 import java.util.List;
+import com.klef.soa.sdp.dto.ElectionResultResponse;
+import com.klef.soa.sdp.service.ResultCalculationService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +26,18 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/result")
 public class ResultController {
+	
+	@Autowired
+	private ResultCalculationService calculationService;
+	
+	@GetMapping("/calculate")
+	public ResponseEntity<ElectionResultResponse> calculateResult(
+	        @RequestParam Long electionId) {
+
+	    return ResponseEntity.ok(
+	        calculationService.calculateResult(electionId)
+	    );
+	}
 
     @Autowired
     private ResultService service;
