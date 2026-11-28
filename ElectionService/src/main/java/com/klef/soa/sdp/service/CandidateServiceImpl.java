@@ -27,37 +27,41 @@ public class CandidateServiceImpl implements CandidateService {
     @Autowired
     private VoterClient voterClient;
 
+    // Register candidate
     @Override
-    public CandidateResponse saveCandidate(CandidateRequest request) {
+    public CandidateResponse saveCandidate(
+            CandidateRequest request) {
 
-        // Check whether the election exists
         electionRepo.findById(request.getElectionId())
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Election not found with ID: "
-                                        + request.getElectionId()));
+                    new ResourceNotFoundException(
+                        "Election not found with ID: "
+                        + request.getElectionId()
+                    )
+                );
 
-        // Prevent duplicate candidacy in the same election
         if (repo.existsByVoterIdAndElectionId(
-                request.getVoterId(), request.getElectionId())) {
+                request.getVoterId(),
+                request.getElectionId())) {
 
             throw new IllegalArgumentException(
-                    "This voter already has a candidacy for this election");
+                "This voter already has a candidacy for this election"
+            );
         }
 
-        // Retrieve voter details from VoterService
         VoterResponse voter =
                 voterClient.getVoterById(request.getVoterId());
 
-        if (voter == null || voter.getId() == null
-                || voter.getName() == null
-                || voter.getName().isBlank()) {
+        if (voter == null ||
+                voter.getId() == null ||
+                voter.getName() == null ||
+                voter.getName().isBlank()) {
 
             throw new IllegalArgumentException(
-                    "Valid voter details could not be retrieved");
+                "Valid voter details could not be retrieved"
+            );
         }
 
-        // Create a pending candidate nomination
         Candidate candidate = Candidate.builder()
                 .voterId(voter.getId())
                 .candidateName(voter.getName())
@@ -66,22 +70,17 @@ public class CandidateServiceImpl implements CandidateService {
                 .status("PENDING")
                 .build();
 
-        Candidate savedCandidate = repo.save(candidate);
-
-        return mapToResponse(savedCandidate);
+        return mapToResponse(repo.save(candidate));
     }
 
+    // Get candidate by ID
     @Override
     public CandidateResponse getCandidateById(Long id) {
 
-        Candidate candidate = repo.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Candidate not found with id: " + id));
-
-        return mapToResponse(candidate);
+        return mapToResponse(findCandidate(id));
     }
 
+    // Get all candidates
     @Override
     public List<CandidateResponse> getAllCandidates() {
 
@@ -91,37 +90,81 @@ public class CandidateServiceImpl implements CandidateService {
                 .collect(Collectors.toList());
     }
 
+    // Update candidate
     @Override
     public CandidateResponse updateCandidate(
             Long id, CandidateRequest request) {
 
-        Candidate candidate = repo.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Candidate not found with id: " + id));
+        Candidate candidate = findCandidate(id);
 
-        // Keep voter ID, candidate name and election ID unchanged
         candidate.setPartyName(request.getPartyName());
 
-        Candidate updatedCandidate = repo.save(candidate);
-
-        return mapToResponse(updatedCandidate);
+        return mapToResponse(repo.save(candidate));
     }
 
+    // Delete candidate
     @Override
     public String deleteCandidate(Long id) {
 
-        Candidate candidate = repo.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Candidate not found with id: " + id));
+        Candidate candidate = findCandidate(id);
 
         repo.delete(candidate);
 
-        return "Candidate with ID: " + id + " deleted successfully";
+        return "Candidate with ID: " + id
+                + " deleted successfully";
     }
 
-    private CandidateResponse mapToResponse(Candidate candidate) {
+    // Approve candidate
+    @Override
+    public CandidateResponse approveCandidate(Long id) {
+
+        Candidate candidate = findCandidate(id);
+
+        validatePendingStatus(candidate);
+
+        candidate.setStatus("APPROVED");
+
+        return mapToResponse(repo.save(candidate));
+    }
+
+    // Reject candidate
+    @Override
+    public CandidateResponse rejectCandidate(Long id) {
+
+        Candidate candidate = findCandidate(id);
+
+        validatePendingStatus(candidate);
+
+        candidate.setStatus("REJECTED");
+
+        return mapToResponse(repo.save(candidate));
+    }
+
+    // Reusable candidate search
+    private Candidate findCandidate(Long id) {
+
+        return repo.findById(id)
+                .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                        "Candidate not found with id: " + id
+                    )
+                );
+    }
+
+    // Validate candidate status
+    private void validatePendingStatus(Candidate candidate) {
+
+        if (!"PENDING".equals(candidate.getStatus())) {
+
+            throw new IllegalArgumentException(
+                "Only pending candidates can be approved or rejected."
+            );
+        }
+    }
+
+    // Convert entity to DTO
+    private CandidateResponse mapToResponse(
+            Candidate candidate) {
 
         return CandidateResponse.builder()
                 .id(candidate.getId())

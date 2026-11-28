@@ -18,6 +18,12 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/election")
 public class ElectionController {
+	
+	@GetMapping("/")
+	public String check() {
+
+	    return "Election Service is working..!!!";
+	}
 
     @Autowired
     private ElectionService service;
