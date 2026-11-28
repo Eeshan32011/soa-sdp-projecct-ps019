@@ -5,12 +5,16 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.hibernate.exception.ConstraintViolationException;
 
 import com.klef.soa.sdp.dto.VotingRequest;
 import com.klef.soa.sdp.dto.VotingResponse;
 import com.klef.soa.sdp.entity.Vote;
 import com.klef.soa.sdp.repository.VoteRepo;
+import com.klef.soa.sdp.exception.DuplicateVoteException;
+import com.klef.soa.sdp.exception.ResourceNotFoundException;
 
 @Service
 public class VoteServiceImpl implements VoteService {
@@ -21,6 +25,18 @@ public class VoteServiceImpl implements VoteService {
     @Override
     public VotingResponse saveVote(VotingRequest request) {
 
+        boolean alreadyVoted =
+                repo.existsByVoterIdAndElectionId(
+                        request.getVoterId(),
+                        request.getElectionId()
+                );
+
+        if (alreadyVoted) {
+            throw new DuplicateVoteException(
+                "You have already voted in this election."
+            );
+        }
+
         Vote vote = Vote.builder()
                 .voterId(request.getVoterId())
                 .electionId(request.getElectionId())
@@ -28,9 +44,37 @@ public class VoteServiceImpl implements VoteService {
                 .votedAt(LocalDateTime.now())
                 .build();
 
-        Vote savedVote = repo.save(vote);
+        try {
 
-        return mapToResponse(savedVote);
+            Vote savedVote = repo.saveAndFlush(vote);
+
+            return mapToResponse(savedVote);
+
+        } catch (DataIntegrityViolationException ex) {
+
+            Throwable cause = ex;
+
+            while (cause != null) {
+
+                if (cause instanceof ConstraintViolationException) {
+
+                    ConstraintViolationException violation =
+                        (ConstraintViolationException) cause;
+
+                    if ("uk_voter_election".equalsIgnoreCase(
+                            violation.getConstraintName())) {
+
+                        throw new DuplicateVoteException(
+                            "You have already voted in this election."
+                        );
+                    }
+                }
+
+                cause = cause.getCause();
+            }
+
+            throw ex;
+        }
     }
 
     @Override
@@ -47,37 +91,29 @@ public class VoteServiceImpl implements VoteService {
 
         Vote vote = repo.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Vote not found with id: " + id));
+                    new ResourceNotFoundException(
+                        "Vote not found with id: " + id
+                    )
+                );
 
         return mapToResponse(vote);
     }
 
     @Override
-    public VotingResponse updateVote(Long id, VotingRequest request) {
+    public VotingResponse updateVote(
+            Long id, VotingRequest request) {
 
-        Vote vote = repo.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Vote not found with id: " + id));
-
-        vote.setVoterId(request.getVoterId());
-        vote.setElectionId(request.getElectionId());
-        vote.setCandidateId(request.getCandidateId());
-
-        Vote updatedVote = repo.save(vote);
-
-        return mapToResponse(updatedVote);
+        throw new IllegalArgumentException(
+            "Submitted votes cannot be modified."
+        );
     }
 
     @Override
     public String deleteVote(Long id) {
 
-        Vote vote = repo.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Vote not found with id: " + id));
-
-        repo.delete(vote);
-
-        return "Vote with id: " + id + " deleted successfully";
+        throw new IllegalArgumentException(
+            "Submitted votes cannot be deleted."
+        );
     }
 
     private VotingResponse mapToResponse(Vote vote) {

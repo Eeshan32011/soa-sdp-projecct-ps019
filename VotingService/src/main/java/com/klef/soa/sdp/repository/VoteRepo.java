@@ -6,6 +6,10 @@ import org.springframework.stereotype.Repository;
 import com.klef.soa.sdp.entity.Vote;
 
 @Repository
-public interface VoteRepo extends JpaRepository<Vote, Long>
-{
+public interface VoteRepo extends JpaRepository<Vote, Long> {
+
+    boolean existsByVoterIdAndElectionId(
+        Long voterId,
+        Long electionId
+    );
 }
