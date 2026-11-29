@@ -6,19 +6,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import com.klef.soa.sdp.client.ElectionClient;
 import com.klef.soa.sdp.dto.VotingRequest;
 import com.klef.soa.sdp.dto.VotingResponse;
+import com.klef.soa.sdp.dto.VoteCountResponse;
+import com.klef.soa.sdp.repository.VoteRepo;
 import com.klef.soa.sdp.service.VoteService;
 
+import feign.FeignException;
 import jakarta.validation.Valid;
 
 @RestController
@@ -26,7 +23,13 @@ import jakarta.validation.Valid;
 public class VoteController {
 
     @Autowired
+    private ElectionClient electionClient;
+
+    @Autowired
     private VoteService service;
+
+    @Autowired
+    private VoteRepo repo;
 
     @Value("${server.port}")
     private String port;
@@ -37,70 +40,65 @@ public class VoteController {
         return "Voting Service is working..!!!";
     }
 
+    @GetMapping("/check-election-service")
+    public ResponseEntity<String> checkElectionService() {
+
+        try {
+
+            return ResponseEntity.ok(
+                electionClient.checkElectionService()
+            );
+
+        } catch (FeignException ex) {
+
+            return ResponseEntity
+                    .status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body("Election Service is unavailable.");
+        }
+    }
+
     @PostMapping("/cast")
     public ResponseEntity<VotingResponse> castVote(
             @Valid @RequestBody VotingRequest request) {
 
-        VotingResponse response = service.saveVote(request);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(service.saveVote(request));
     }
 
     @GetMapping("/displayall")
     public ResponseEntity<List<VotingResponse>> displayAllVotes() {
 
-        System.out.println("Voting Service running on port: " + port);
-
-        List<VotingResponse> list = service.getAll();
-
-        return ResponseEntity.ok(list);
+        return ResponseEntity.ok(service.getAll());
     }
 
     @GetMapping("/display")
-    public ResponseEntity<?> displayById(@RequestParam Long id) {
+    public ResponseEntity<VotingResponse> displayById(
+            @RequestParam Long id) {
 
-        VotingResponse response = service.getById(id);
-
-        if(response != null) {
-
-            return ResponseEntity.ok(response);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Vote Id not found..!!!");
-        }
-    }
-
-    @DeleteMapping("/delete")
-    public ResponseEntity<?> deleteVote(@RequestParam Long id) {
-
-        String msg = service.deleteVote(id);
-
-        return ResponseEntity.ok(msg);
-    }
-
-    @PutMapping("/update")
-    public ResponseEntity<?> updateVote(
-            @RequestParam Long id,
-            @Valid @RequestBody VotingRequest request) {
-
-        VotingResponse response = service.updateVote(id, request);
-
-        if(response != null) {
-
-            return ResponseEntity.ok(response);
-        }
-        else {
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Vote Id not found..!!!");
-        }
+        return ResponseEntity.ok(service.getById(id));
     }
 
     @GetMapping("/instance")
     public String instance() {
 
         return "Voting Service instance running on port: " + port;
+    }
+
+    // New automatic vote count API
+    @GetMapping("/counts")
+    public ResponseEntity<List<VoteCountResponse>> getVoteCounts(
+            @RequestParam Long electionId) {
+
+        if (electionId <= 0) {
+
+            throw new IllegalArgumentException(
+                "Election ID must be positive"
+            );
+        }
+
+        return ResponseEntity.ok(
+            repo.countVotesByElection(electionId)
+        );
     }
 }

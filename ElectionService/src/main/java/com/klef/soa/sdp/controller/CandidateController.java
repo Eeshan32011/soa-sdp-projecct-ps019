@@ -21,56 +21,87 @@ public class CandidateController {
     @Autowired
     private CandidateService service;
 
-    // Only ADMIN can add a candidate
-    @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/add")
-    public ResponseEntity<CandidateResponse> saveCandidate(@Valid @RequestBody CandidateRequest request) {
+    // Health check
+    @GetMapping("/")
+    public String check() {
 
-        return new ResponseEntity<>(
-                service.saveCandidate(request),
-                HttpStatus.CREATED
-        );
+        return "Candidate API is working..!!!";
     }
 
-    // Authenticated users can view a candidate
+    // Register candidate
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/add")
+    public ResponseEntity<CandidateResponse> saveCandidate(
+            @Valid @RequestBody CandidateRequest request) {
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(service.saveCandidate(request));
+    }
+
+    // Get candidate by ID
     @PreAuthorize("hasAnyRole('ADMIN', 'VOTER', 'CANDIDATE')")
     @GetMapping("/{id}")
     public ResponseEntity<CandidateResponse> getCandidateById(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                service.getCandidateById(id)
+            service.getCandidateById(id)
         );
     }
 
-    // Authenticated users can view all candidates
+    // Get all candidates
     @PreAuthorize("hasAnyRole('ADMIN', 'VOTER', 'CANDIDATE')")
     @GetMapping("/all")
     public ResponseEntity<List<CandidateResponse>> getAllCandidates() {
 
         return ResponseEntity.ok(
-                service.getAllCandidates()
+            service.getAllCandidates()
         );
     }
 
-    // Only ADMIN can update a candidate
+    // Update candidate
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<CandidateResponse> updateCandidate(@PathVariable Long id,@Valid @RequestBody CandidateRequest request) {
+    public ResponseEntity<CandidateResponse> updateCandidate(
+            @PathVariable Long id,
+            @Valid @RequestBody CandidateRequest request) {
 
         return ResponseEntity.ok(
-                service.updateCandidate(id, request)
+            service.updateCandidate(id, request)
         );
     }
 
-    // Only ADMIN can delete a candidate
+    // Approve candidate
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{id}/approve")
+    public ResponseEntity<CandidateResponse> approveCandidate(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+            service.approveCandidate(id)
+        );
+    }
+
+    // Reject candidate
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{id}/reject")
+    public ResponseEntity<CandidateResponse> rejectCandidate(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+            service.rejectCandidate(id)
+        );
+    }
+
+    // Delete candidate
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteCandidate(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                service.deleteCandidate(id)
+            service.deleteCandidate(id)
         );
     }
 }

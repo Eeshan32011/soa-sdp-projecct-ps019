@@ -19,7 +19,10 @@ public class ElectionServiceImpl implements ElectionService {
     private ElectionRepo repo;
 
     @Override
-    public ElectionResponse saveElection(ElectionRequest request) {
+    public ElectionResponse saveElection(
+            ElectionRequest request) {
+
+        validateElectionDates(request);
 
         Election election = Election.builder()
                 .electionName(request.getElectionName())
@@ -38,8 +41,10 @@ public class ElectionServiceImpl implements ElectionService {
 
         Election election = repo.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Election not found with id: " + id));
+                    new ResourceNotFoundException(
+                        "Election not found with id: " + id
+                    )
+                );
 
         return mapToResponse(election);
     }
@@ -55,13 +60,16 @@ public class ElectionServiceImpl implements ElectionService {
 
     @Override
     public ElectionResponse updateElection(
-            Long id,
-            ElectionRequest request) {
+            Long id, ElectionRequest request) {
 
         Election election = repo.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Election not found with id: " + id));
+                    new ResourceNotFoundException(
+                        "Election not found with id: " + id
+                    )
+                );
+
+        validateElectionDates(request);
 
         election.setElectionName(request.getElectionName());
         election.setDescription(request.getDescription());
@@ -78,15 +86,40 @@ public class ElectionServiceImpl implements ElectionService {
 
         Election election = repo.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Election not found with id: " + id));
+                    new ResourceNotFoundException(
+                        "Election not found with id: " + id
+                    )
+                );
 
         repo.delete(election);
 
-        return "Election with ID: " + id + " deleted successfully";
+        return "Election with ID: " + id
+                + " deleted successfully";
     }
 
-    private ElectionResponse mapToResponse(Election election) {
+    // Election date validation
+    private void validateElectionDates(
+            ElectionRequest request) {
+
+        if (request.getStartTime() == null
+                || request.getEndTime() == null) {
+
+            throw new IllegalArgumentException(
+                "Start time and end time are required."
+            );
+        }
+
+        if (!request.getEndTime()
+                .isAfter(request.getStartTime())) {
+
+            throw new IllegalArgumentException(
+                "Election end time must be after start time."
+            );
+        }
+    }
+
+    private ElectionResponse mapToResponse(
+            Election election) {
 
         return ElectionResponse.builder()
                 .id(election.getId())
